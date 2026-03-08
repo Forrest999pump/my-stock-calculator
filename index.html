@@ -395,6 +395,63 @@
 
     </div>
   </div>
+
+  <!-- ===== เครื่องคิดเลขพื้นฐาน (Arithmetic Calculator) ===== -->
+  <div class="row g-4 mt-2">
+    <div class="col-12">
+      <div class="card p-4">
+        <h5 class="card-title mb-4 fw-bold border-bottom pb-3" style="border-color: var(--border-color) !important;">
+          🧮 เครื่องคิดเลขพื้นฐาน (Arithmetic Calculator)
+        </h5>
+
+        <!-- Inputs: Number 1 | Operator | Number 2 | Button -->
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4">
+            <label class="form-label text-secondary" for="calcNum1">ตัวเลขที่ 1 (Number 1)</label>
+            <input type="number" id="calcNum1" class="form-control" placeholder="เช่น 10" step="any"
+                   onkeydown="if(event.key==='Enter') calculateArithmetic()">
+          </div>
+
+          <div class="col-12 col-md-2">
+            <label class="form-label text-secondary" for="calcOperator">ตัวดำเนินการ (Operator)</label>
+            <select id="calcOperator" class="form-select text-center fw-bold fs-5">
+              <option value="+">+</option>
+              <option value="-">−</option>
+              <option value="*">×</option>
+              <option value="/">/</option>
+            </select>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <label class="form-label text-secondary" for="calcNum2">ตัวเลขที่ 2 (Number 2)</label>
+            <input type="number" id="calcNum2" class="form-control" placeholder="เช่น 5" step="any"
+                   onkeydown="if(event.key==='Enter') calculateArithmetic()">
+          </div>
+
+          <div class="col-12 col-md-2 d-grid">
+            <button class="btn btn-calculate text-white rounded-3" onclick="calculateArithmetic()">
+              คำนวณ
+            </button>
+          </div>
+        </div>
+
+        <!-- Result display -->
+        <div id="calcResultWrapper" class="mt-4 d-none">
+          <div class="result-box" style="flex-direction: row; justify-content: center; gap: 12px; padding: 24px 16px;">
+            <span id="calcResultText" class="val-highlight val-primary mb-0"
+                  style="font-size: clamp(1.2rem, 4vw, 2rem); white-space: normal; text-align: center;"></span>
+          </div>
+        </div>
+
+        <!-- Error message -->
+        <div id="calcError" class="alert mt-3 d-none"
+             style="background-color: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3);
+                    color: var(--color-danger); border-radius: 10px;"></div>
+
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -651,6 +708,59 @@
           </tr>`;
       });
       tbody.innerHTML = htmlBuffer;
+  }
+
+  function calculateArithmetic() {
+    const raw1 = document.getElementById('calcNum1').value;
+    const raw2 = document.getElementById('calcNum2').value;
+    const operator = document.getElementById('calcOperator').value;
+    const resultWrapper = document.getElementById('calcResultWrapper');
+    const resultText = document.getElementById('calcResultText');
+    const errorDiv = document.getElementById('calcError');
+
+    // Reset state
+    resultWrapper.classList.add('d-none');
+    errorDiv.classList.add('d-none');
+    errorDiv.innerText = '';
+
+    // Validate: both fields required
+    if (raw1 === '' || raw2 === '') {
+      errorDiv.innerText = 'กรุณากรอกตัวเลขทั้งสองช่อง (Please enter both numbers)';
+      errorDiv.classList.remove('d-none');
+      return;
+    }
+
+    // Parse as float (covers integers and decimals)
+    const num1 = parseFloat(raw1);
+    const num2 = parseFloat(raw2);
+
+    if (isNaN(num1) || isNaN(num2)) {
+      errorDiv.innerText = 'ค่าที่ป้อนไม่ใช่ตัวเลข (Invalid number input)';
+      errorDiv.classList.remove('d-none');
+      return;
+    }
+
+    // Process: switch on operator
+    let result;
+    switch (operator) {
+      case '+': result = num1 + num2; break;
+      case '-': result = num1 - num2; break;
+      case '*': result = num1 * num2; break;
+      case '/':
+        if (num2 === 0) {
+          errorDiv.innerText = 'ไม่สามารถหารด้วยศูนย์ได้ (Cannot divide by zero)';
+          errorDiv.classList.remove('d-none');
+          return;
+        }
+        result = num1 / num2;
+        break;
+    }
+
+    // Format: strip floating-point noise, then show "a op b = result"
+    const formattedResult = parseFloat(result.toPrecision(10)).toString();
+    const opSymbol = { '+': '+', '-': '−', '*': '×', '/': '÷' }[operator];
+    resultText.innerText = `${parseFloat(raw1)} ${opSymbol} ${parseFloat(raw2)} = ${formattedResult}`;
+    resultWrapper.classList.remove('d-none');
   }
 </script>
 
